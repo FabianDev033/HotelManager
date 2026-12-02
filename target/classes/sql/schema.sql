@@ -1,0 +1,1 @@
+-- Esquema inicial de la base de datos; completar al definir el motor y el modelo.
