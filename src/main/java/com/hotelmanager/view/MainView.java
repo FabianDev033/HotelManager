@@ -126,6 +126,9 @@ public final class MainView extends JFrame {
     private JPanel createSectionView(String section) {
         return switch (section) {
             case "Dashboard" -> new DashboardView();
+            case "Habitaciones" -> new HabitacionView();
+            case "Huéspedes" -> new HuespedView();
+            case "Reservas" -> new ReservaView();
             default -> createModulePage(section);
         };
     }
