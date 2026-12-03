@@ -129,6 +129,9 @@ public final class MainView extends JFrame {
             case "Habitaciones" -> new HabitacionView();
             case "Huéspedes" -> new HuespedView();
             case "Reservas" -> new ReservaView();
+            case "Check-in / Check-out" -> new CheckInOutView();
+            case "Pagos" -> new PagoView();
+            case "Reportes" -> new ReporteView();
             default -> createModulePage(section);
         };
     }
