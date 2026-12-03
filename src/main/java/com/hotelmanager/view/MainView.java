@@ -13,6 +13,8 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 
+//main de prueba para ver que anda el proyecto
+
 /** Ventana principal con navegación inicial para los módulos del hotel. */
 public final class MainView extends JFrame {
     private static final Color NAV_COLOR = new Color(35, 48, 66);
