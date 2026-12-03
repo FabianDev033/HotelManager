@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -90,45 +91,46 @@ class ReservaServiceTest {
 
     @Test
     void registrarRechazaIdDeHuespedInvalido() {
+        LocalDate entrada = LocalDate.of(2026, 12, 10);
+        LocalDate salida = LocalDate.of(2026, 12, 11);
+
         assertThrows(
                 IllegalArgumentException.class,
                 () -> reservaService.registrar(
-                        null, 10L,
-                        LocalDate.now(), LocalDate.now().plusDays(1), 2
+                        null, 10L, entrada, salida, 2
                 )
         );
 
         assertThrows(
                 IllegalArgumentException.class,
                 () -> reservaService.registrar(
-                        0L, 10L,
-                        LocalDate.now(), LocalDate.now().plusDays(1), 2
+                        0L, 10L, entrada, salida, 2
                 )
         );
 
-        verifyNoInteractions(
-                huespedDAO,
-                disponibilidadService,
-                tipoHabitacionDAO,
-                reservaDAO
-        );
-    }
-
+    verifyNoInteractions(
+            huespedDAO,
+            disponibilidadService,
+            tipoHabitacionDAO,
+            reservaDAO
+    );
+}
     @Test
     void registrarRechazaIdDeHabitacionInvalido() {
+        LocalDate entrada = LocalDate.of(2026, 12, 10);
+        LocalDate salida = LocalDate.of(2026, 12, 11);
+
         assertThrows(
                 IllegalArgumentException.class,
                 () -> reservaService.registrar(
-                        1L, null,
-                        LocalDate.now(), LocalDate.now().plusDays(1), 2
+                        1L, null, entrada, salida, 2
                 )
         );
 
         assertThrows(
                 IllegalArgumentException.class,
                 () -> reservaService.registrar(
-                        1L, -1L,
-                        LocalDate.now(), LocalDate.now().plusDays(1), 2
+                        1L, -1L, entrada, salida, 2
                 )
         );
 
@@ -139,17 +141,19 @@ class ReservaServiceTest {
                 reservaDAO
         );
     }
-
+    
     @Test
     void registrarRechazaHuespedInexistente() throws SQLException {
+        LocalDate entrada = LocalDate.of(2026, 12, 10);
+        LocalDate salida = LocalDate.of(2026, 12, 11);
+
         when(huespedDAO.buscarPorId(1L))
                 .thenReturn(Optional.empty());
 
         assertThrows(
                 IllegalArgumentException.class,
                 () -> reservaService.registrar(
-                        1L, 10L,
-                        LocalDate.now(), LocalDate.now().plusDays(1), 2
+                        1L, 10L, entrada, salida, 2
                 )
         );
 
@@ -159,7 +163,7 @@ class ReservaServiceTest {
                 reservaDAO
         );
     }
-
+    
     @Test
     void registrarRechazaHabitacionNoDisponible()
             throws SQLException {

@@ -105,29 +105,27 @@ class ReporteServiceTest {
 
     @Test
     void calcularIngresosRechazaFechasNulas() {
+        LocalDate fecha = LocalDate.now();
+
         assertThrows(
                 IllegalArgumentException.class,
-                () -> reporteService.calcularIngresos(
-                        null, LocalDate.now()
-                )
+                () -> reporteService.calcularIngresos(null, fecha)
         );
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> reporteService.calcularIngresos(
-                        LocalDate.now(), null
-                )
+                () -> reporteService.calcularIngresos(fecha, null)
         );
     }
 
     @Test
     void calcularIngresosRechazaPeriodoInvertido() {
+        LocalDate inicio = LocalDate.of(2026, 12, 10);
+        LocalDate fin = LocalDate.of(2026, 12, 1);
+
         assertThrows(
                 IllegalArgumentException.class,
-                () -> reporteService.calcularIngresos(
-                        LocalDate.of(2026, 12, 10),
-                        LocalDate.of(2026, 12, 1)
-                )
+                () -> reporteService.calcularIngresos(inicio, fin)
         );
     }
 
@@ -249,29 +247,26 @@ class ReporteServiceTest {
 
     @Test
     void contarReservasEntreFechasRechazaFechasNulas() {
+        LocalDate fecha = LocalDate.now();
+
         assertThrows(
                 IllegalArgumentException.class,
-                () -> reporteService.contarReservasEntreFechas(
-                        null, LocalDate.now()
-                )
+                () -> reporteService.contarReservasEntreFechas(null, fecha)
         );
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> reporteService.contarReservasEntreFechas(
-                        LocalDate.now(), null
-                )
+                () -> reporteService.contarReservasEntreFechas(fecha, null)
         );
     }
-
     @Test
     void contarReservasEntreFechasRechazaPeriodoInvertido() {
+        LocalDate inicio = LocalDate.of(2026, 12, 10);
+        LocalDate fin = LocalDate.of(2026, 12, 1);
+
         assertThrows(
                 IllegalArgumentException.class,
-                () -> reporteService.contarReservasEntreFechas(
-                        LocalDate.of(2026, 12, 10),
-                        LocalDate.of(2026, 12, 1)
-                )
+                () -> reporteService.contarReservasEntreFechas(inicio, fin)
         );
     }
 
