@@ -1,6 +1,7 @@
 package com.hotelmanager;
 
 import com.hotelmanager.view.MainView;
+import com.hotelmanager.view.theme.HotelTheme;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -17,6 +18,7 @@ public final class Main {
                 // Swing conserva su apariencia predeterminada si no puede cargar la del sistema.
             }
 
+            HotelTheme.apply();
             new MainView().setVisible(true);
         });
     }
