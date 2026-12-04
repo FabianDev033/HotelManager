@@ -8,6 +8,8 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.UIManager;
 import javax.swing.border.Border;
+import javax.swing.plaf.basic.BasicGraphicsUtils;
+import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.JTableHeader;
 import java.awt.Color;
 import java.awt.Font;
@@ -18,9 +20,13 @@ public final class HotelTheme {
     public static final Color SURFACE = Color.WHITE;
     public static final Color PRIMARY = new Color(47, 96, 139);
     public static final Color PRIMARY_HOVER = new Color(39, 81, 119);
+    public static final Color PRIMARY_DISABLED = new Color(222, 232, 241);
+    public static final Color PRIMARY_DISABLED_TEXT = new Color(69, 86, 103);
     public static final Color PRIMARY_SELECTED = new Color(230, 239, 248);
+    public static final Color ROOM_SELECTED = new Color(218, 233, 247);
     public static final Color TEXT = new Color(35, 44, 54);
     public static final Color MUTED_TEXT = new Color(96, 109, 126);
+    public static final Color ERROR = new Color(171, 48, 48);
     public static final Color BORDER = new Color(220, 226, 232);
     public static final Color TABLE_ALTERNATE = new Color(248, 250, 252);
     public static final Color SUCCESS_BACKGROUND = new Color(226, 242, 232);
@@ -79,12 +85,38 @@ public final class HotelTheme {
     }
 
     public static void stylePrimaryButton(JButton button) {
+        // Override BasicButtonUI's embossed white-on-white disabled text painting.
+        button.setUI(new BasicButtonUI() {
+            @Override
+            protected void paintText(java.awt.Graphics graphics, javax.swing.AbstractButton currentButton,
+                                    java.awt.Rectangle textRect, String text) {
+                if (currentButton.isEnabled()) {
+                    super.paintText(graphics, currentButton, textRect, text);
+                    return;
+                }
+
+                graphics.setColor(PRIMARY_DISABLED_TEXT);
+                int baseline = textRect.y + graphics.getFontMetrics(currentButton.getFont()).getAscent();
+                BasicGraphicsUtils.drawStringUnderlineCharAt(
+                        graphics, text, currentButton.getDisplayedMnemonicIndex(), textRect.x, baseline);
+            }
+        });
         button.setFont(BODY_FONT);
         button.setForeground(Color.WHITE);
         button.setBackground(PRIMARY);
         button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setBorderPainted(false);
         button.setFocusPainted(false);
         button.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
+        updatePrimaryButtonColors(button);
+        button.addPropertyChangeListener("enabled", event -> updatePrimaryButtonColors(button));
+    }
+
+    private static void updatePrimaryButtonColors(JButton button) {
+        boolean enabled = button.isEnabled();
+        button.setBackground(enabled ? PRIMARY : PRIMARY_DISABLED);
+        button.setForeground(enabled ? Color.WHITE : PRIMARY_DISABLED_TEXT);
     }
 
     public static void styleSecondaryButton(JButton button) {

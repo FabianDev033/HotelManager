@@ -28,7 +28,13 @@ public final class StatusCellRenderer extends JPanel implements TableCellRendere
         String status = value == null ? "" : value.toString();
         badge.setText(status);
         badge.setFont(HotelTheme.bodyFont().deriveFont(14f));
-        setBackground(selected ? HotelTheme.PRIMARY_SELECTED : HotelTheme.SURFACE);
+        setBackground(selected ? HotelTheme.ROOM_SELECTED : HotelTheme.SURFACE);
+
+        if (selected) {
+            badge.setBackground(HotelTheme.ROOM_SELECTED);
+            badge.setForeground(HotelTheme.TEXT);
+            return this;
+        }
 
         switch (status) {
             case "Disponible", "Confirmada" -> {
