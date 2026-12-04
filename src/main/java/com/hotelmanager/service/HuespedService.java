@@ -74,6 +74,24 @@ public class HuespedService {
         return huespedDAO.actualizar(huesped);
     }
 
+    public boolean eliminar(Long id) throws SQLException {
+        validarId(id);
+        if (huespedDAO.buscarPorId(id).isEmpty()) {
+            return false;
+        }
+
+        try {
+            return huespedDAO.eliminar(id);
+        } catch (SQLException exception) {
+            if (exception.getSQLState() != null && exception.getSQLState().startsWith("23")) {
+                throw new IllegalArgumentException(
+                        "No se puede eliminar este huésped porque tiene reservas asociadas. "
+                                + "El checkout no elimina el historial.", exception);
+            }
+            throw exception;
+        }
+    }
+
     private void validarDatos(Huesped huesped) {
         if (huesped == null) {
             throw new IllegalArgumentException(
