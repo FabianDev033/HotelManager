@@ -1,5 +1,7 @@
 package com.hotelmanager.view;
 
+import com.hotelmanager.controller.LoginController;
+import com.hotelmanager.model.entity.Usuario;
 import com.hotelmanager.view.theme.HotelTheme;
 
 import javax.swing.BorderFactory;
@@ -14,11 +16,22 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Objects;
+import java.util.function.Consumer;
 
-/** Static sign-in screen; continuing only opens the visual hotel dashboard. */
+/** Sign-in form connected to the authentication controller. */
 public final class LoginView extends JPanel {
-    public LoginView(Runnable onContinue) {
+    private final LoginController controller;
+    private final Consumer<Usuario> onAuthenticated;
+    private final JTextField username = new JTextField();
+    private final JPasswordField password = new JPasswordField();
+    private final JButton enter = new JButton("Ingresar");
+    private final JLabel feedback = new JLabel(" ");
+
+    public LoginView(LoginController controller, Consumer<Usuario> onAuthenticated) {
         super(new GridBagLayout());
+        this.controller = Objects.requireNonNull(controller);
+        this.onAuthenticated = Objects.requireNonNull(onAuthenticated);
         setBackground(HotelTheme.BACKGROUND);
 
         JPanel card = new JPanel();
@@ -43,25 +56,30 @@ public final class LoginView extends JPanel {
         card.add(subtitle);
         card.add(Box.createRigidArea(new Dimension(0, 30)));
 
-        JTextField username = new JTextField("admin");
         HotelTheme.styleField(username);
         username.setMaximumSize(new Dimension(Integer.MAX_VALUE, HotelTheme.CONTROL_HEIGHT));
         addField(card, "Usuario", username);
 
         card.add(Box.createRigidArea(new Dimension(0, 20)));
-        JPasswordField password = new JPasswordField("hotel123");
         HotelTheme.styleField(password);
         password.setMaximumSize(new Dimension(Integer.MAX_VALUE, HotelTheme.CONTROL_HEIGHT));
         addField(card, "Contraseña", password);
 
-        card.add(Box.createRigidArea(new Dimension(0, 26)));
-        JButton enter = new JButton("Ingresar");
+        card.add(Box.createRigidArea(new Dimension(0, 12)));
+        feedback.setFont(HotelTheme.bodyFont().deriveFont(14f));
+        feedback.setForeground(HotelTheme.ERROR);
+        feedback.setAlignmentX(LEFT_ALIGNMENT);
+        card.add(feedback);
+
+        card.add(Box.createRigidArea(new Dimension(0, 14)));
         HotelTheme.stylePrimaryButton(enter);
         enter.setFont(HotelTheme.bodyFont().deriveFont(17f));
         enter.setAlignmentX(LEFT_ALIGNMENT);
         enter.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
         enter.setPreferredSize(new Dimension(500, 52));
-        enter.addActionListener(event -> onContinue.run());
+        enter.addActionListener(event -> submit());
+        password.addActionListener(event -> submit());
+        username.addActionListener(event -> password.requestFocusInWindow());
         card.add(enter);
 
         GridBagConstraints constraints = new GridBagConstraints();
@@ -72,6 +90,45 @@ public final class LoginView extends JPanel {
         constraints.anchor = GridBagConstraints.CENTER;
         constraints.insets = new Insets(24, 24, 24, 24);
         add(card, constraints);
+    }
+
+    private void submit() {
+        char[] enteredPassword = password.getPassword();
+        password.setText("");
+        feedback.setText(" ");
+        controller.autenticar(username.getText(), enteredPassword, this::setLoading, result -> {
+            if (result.exitoso()) {
+                onAuthenticated.accept(result.usuario());
+            } else {
+                feedback.setText(result.mensajeError());
+                password.requestFocusInWindow();
+            }
+        });
+    }
+
+    private void setLoading(boolean loading) {
+        enter.setEnabled(!loading);
+        username.setEnabled(!loading);
+        password.setEnabled(!loading);
+        enter.setText(loading ? "Ingresando…" : "Ingresar");
+        if (loading) {
+            feedback.setText("Conectando…");
+            feedback.setForeground(HotelTheme.MUTED_TEXT);
+        } else {
+            feedback.setForeground(HotelTheme.ERROR);
+        }
+    }
+
+    public void limpiarFormulario() {
+        username.setText("");
+        password.setText("");
+        feedback.setText(" ");
+        feedback.setForeground(HotelTheme.ERROR);
+        username.setEnabled(true);
+        password.setEnabled(true);
+        enter.setEnabled(true);
+        enter.setText("Ingresar");
+        username.requestFocusInWindow();
     }
 
     private void addField(JPanel card, String labelText, JTextField field) {
